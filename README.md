@@ -128,21 +128,4 @@ Correspondencia entre la plantilla en Laravel, el diagrama de clases y este proy
 | — | Indicador, Reporte | `reportes/indicadores.py`, `reportes/models.py` | `reportes/views.py` |
 | — | IAuditable | `auditoria/models.py` | `auditoria/views.py` |
 
-## Desplegar
 
-`despliegue/nginx.conf` tiene la configuración de NGINX. En producción usa las variables
-`DJANGO_SETTINGS_MODULE=config.settings.produccion` y `DETRAS_DE_PROXY=true`, y luego:
-
-```
-python manage.py collectstatic
-waitress-serve --listen=127.0.0.1:8080 --trusted-proxy=127.0.0.1 --trusted-proxy-headers=x-forwarded-proto config.wsgi:application   (Windows)
-gunicorn --bind 127.0.0.1:8080 --workers 3 config.wsgi:application  (Ubuntu)
-```
-
-Las opciones `--trusted-proxy` son necesarias: sin ellas Waitress descarta el aviso de HTTPS que envía NGINX y la
-página se redirige sin fin.
-
-La pasarela incluida es una simulación y se desactiva en producción. Para cobrar de verdad hay que escribir un
-adaptador del proveedor en `apps/pagos/pasarela.py` e indicarlo en `PASARELA_PAGOS`.
-
-Para usar la cámara desde un teléfono, el sitio debe abrirse con HTTPS.
