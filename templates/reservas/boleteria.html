@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load boletos_extra %}
+{% block titulo %}Boletería{% endblock %}
+{% block contenido %}
+<h1>Boletería</h1>
+<h2>Vender para una salida</h2>
+<div class="tabla"><table>
+  <thead><tr><th>Salida</th><th>Ruta</th><th class="der">Cupos libres</th><th></th></tr></thead>
+  <tbody>{% for v in viajes %}<tr><td class="num"><b>{{ v.salida|date:"D d/m H:i" }}</b></td><td>{{ v.ruta }}</td><td class="der num">{{ v.disponibles }}</td><td>{% if v.disponibles > 0 %}<a class="boton chico" href="{% url 'reservas:reservar' v.pk %}">Vender</a>{% else %}Agotado{% endif %}</td></tr>{% empty %}<tr><td colspan="4" class="vacio">No hay viajes a la venta.</td></tr>{% endfor %}</tbody>
+</table></div>
+<section class="seccion">
+  <h2>Reservas</h2>
+  <form method="get" class="buscador" style="margin:0 0 1rem"><div class="campo"><label for="q">Código o nombre del contacto</label><input id="q" name="q" value="{{ q }}"></div><button class="boton segundo">Buscar</button></form>
+  <div class="tabla"><table>
+    <thead><tr><th>Código</th><th>Contacto</th><th>Viaje</th><th class="der">Total</th><th>Estado</th><th></th></tr></thead>
+    <tbody>{% for r in reservas %}<tr><td><b>{{ r.codigo }}</b></td><td>{{ r.contacto_nombre }}</td><td class="num">{{ r.viaje.salida|date:"d/m H:i" }}</td><td class="der num">${{ r.total }}</td><td>{% estado r.estado_visible.value r.estado_visible.label %}</td><td><a href="{% url 'reservas:detalle' r.token %}">Abrir</a></td></tr>{% empty %}<tr><td colspan="6" class="vacio">No hay reservas que mostrar.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load boletos_extra %}
+{% block titulo %}{{ viaje }}{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>{{ viaje.ruta }}, {{ viaje.salida|date:"H:i" }}</h1><p class="suave">{{ viaje.salida|date:"l j \d\e F \d\e Y"|capfirst }}</p></div>
+  {% estado viaje.estado viaje.get_estado_display %}
+</div>
+<div class="cifras num">
+  <div><b>{{ viaje.capacidad }}</b>Capacidad</div><div><b>{{ retenidos }}</b>Retenidos</div><div><b>{{ vendidos }}</b>Vendidos</div><div><b>{{ abordados }}</b>Abordaron</div><div><b>{{ viaje.disponibles }}</b>Disponibles</div>
+</div>
+<div class="acciones" style="margin:0 0 1.5rem">
+  {% if perms.incidencias.reportar_incidencia %}<a class="boton segundo" href="{% url 'incidencias:crear' viaje.pk %}">Reportar incidencia, retraso o cancelación</a>{% endif %}
+  {% if viaje.estado == "programado" or viaje.estado == "retrasado" or viaje.estado == "en_curso" %}<form method="post" action="{% url 'incidencias:avanzar' viaje.pk %}" data-confirmar="¿Cambiar el estado del viaje?">{% csrf_token %}<button class="boton">{% if viaje.estado == "en_curso" %}Finalizar viaje{% else %}Iniciar viaje{% endif %}</button></form>{% endif %}
+</div>
+{% if incidencias %}<h2>Incidencias</h2><div class="tabla"><table><tbody>{% for i in incidencias %}<tr><td class="num">{{ i.fecha_hora|date:"d/m H:i" }}</td><td>{{ i.get_tipo_display }}{% if i.minutos_retraso %} ({{ i.minutos_retraso }} min){% endif %}</td><td>{% estado i.estado i.get_estado_display %}</td><td><a href="{% url 'incidencias:detalle' i.pk %}">Ver</a></td></tr>{% endfor %}</tbody></table></div>{% endif %}
+<h2>Pasajeros</h2>
+<div class="tabla"><table>
+  <thead><tr><th>Pasajero</th><th>Documento</th><th>Tipo</th><th>Boleto</th><th>Abordaje</th></tr></thead>
+  <tbody>{% for b in boletos %}<tr><td>{{ b.pasajero }}</td><td class="num">{{ b.pasajero.documento_oculto }}</td><td>{{ b.pasajero.get_tipo_display }}</td><td class="num">{{ b.codigo_legible }}</td><td>{% if b.estado == "utilizado" %}<span class="estado utilizado">Abordó</span>{% else %}<span class="estado">Pendiente</span>{% endif %}</td></tr>{% empty %}<tr><td colspan="5" class="vacio">Todavía no hay boletos vendidos.</td></tr>{% endfor %}</tbody>
+</table></div>
+<a href="{% url 'viajes:operacion' %}?fecha={{ viaje.salida|date:'Y-m-d' }}">Volver a la programación</a>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block titulo %}Abordaje{% endblock %}
+{% block contenido %}
+<h1>¿Qué viaje vas a controlar?</h1>
+{% for v in viajes %}<p><a class="boton grande" href="{% url 'abordaje:control' v.pk %}">{{ v.salida|date:"H:i" }} · {{ v.ruta }}</a></p>{% empty %}<p>Hoy no hay viajes para abordar. El control se habilita el mismo día de la salida.</p>{% endfor %}
+{% endblock %}

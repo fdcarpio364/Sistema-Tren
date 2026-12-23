@@ -1,0 +1,51 @@
+{% load static %}<!doctype html>
+<html lang="es-EC">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Tren de la Libertad{% endblock %}</title>
+  <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Ir al contenido</a>
+  <header class="cabecera">
+    <div>
+      <a class="marca" href="{% url 'viajes:portada' %}">Tren de la Libertad</a>
+      <nav aria-label="Principal">
+        {% with ruta=request.resolver_match.view_name|default:"" %}
+        {% if perms.reservas.vender_boleteria %}<a href="{% url 'reservas:boleteria' %}" {% if ruta == "reservas:boleteria" %}aria-current="page"{% endif %}>Boletería</a>{% endif %}
+        {% if perms.boletos.view_boleto %}<a href="{% url 'boletos:lista' %}" {% if ruta == "boletos:lista" %}aria-current="page"{% endif %}>Boletos</a>{% endif %}
+        {% if perms.abordaje.validar_boleto %}<a href="{% url 'abordaje:validar' %}" {% if "abordaje:" in ruta %}aria-current="page"{% endif %}>Abordaje</a>{% endif %}
+        {% if perms.viajes.gestionar_oferta %}<a href="{% url 'viajes:panel' %}" {% if ruta == "viajes:panel" %}aria-current="page"{% endif %}>Viajes y tarifas</a>{% endif %}
+        {% if perms.viajes.operar_viaje %}<a href="{% url 'viajes:operacion' %}" {% if "operacion" in ruta %}aria-current="page"{% endif %}>Operación</a>{% endif %}
+        {% if perms.incidencias.reportar_incidencia or perms.incidencias.atender_incidencia %}<a href="{% url 'incidencias:lista' %}" {% if "incidencias:" in ruta %}aria-current="page"{% endif %}>Incidencias</a>{% endif %}
+        {% if perms.reportes.consultar_indicadores %}<a href="{% url 'reportes:panel' %}" {% if ruta == "reportes:panel" %}aria-current="page"{% endif %}>Indicadores</a>{% endif %}
+        {% if perms.usuarios.gestionar_accesos %}<a href="{% url 'usuarios:lista' %}" {% if ruta == "usuarios:lista" %}aria-current="page"{% endif %}>Usuarios</a>{% endif %}
+        {% if perms.configuracion.change_parametro %}<a href="{% url 'configuracion:editar' %}" {% if ruta == "configuracion:editar" %}aria-current="page"{% endif %}>Políticas</a>{% endif %}
+        {% if perms.auditoria.view_registroauditoria %}<a href="{% url 'auditoria:lista' %}" {% if ruta == "auditoria:lista" %}aria-current="page"{% endif %}>Auditoría</a>{% endif %}
+        {% if user.is_authenticated %}
+          <a href="{% url 'reservas:mis_reservas' %}" {% if ruta == "reservas:mis_reservas" %}aria-current="page"{% endif %}>Mis reservas</a>
+          <a href="{% url 'usuarios:perfil' %}" {% if ruta == "usuarios:perfil" %}aria-current="page"{% endif %}>Mi cuenta</a>
+          <form method="post" action="{% url 'usuarios:salir' %}">{% csrf_token %}<button>Salir</button></form>
+        {% else %}
+          <a href="{% url 'reservas:recuperar' %}" {% if ruta == "reservas:recuperar" %}aria-current="page"{% endif %}>Buscar mi reserva</a>
+          <a href="{% url 'usuarios:ingresar' %}" {% if ruta == "usuarios:ingresar" %}aria-current="page"{% endif %}>Ingresar</a>
+        {% endif %}
+        {% endwith %}
+      </nav>
+    </div>
+  </header>
+  <main id="contenido" class="{% block clase_main %}{% endblock %}">
+    {% if messages %}
+    <div class="{% block clase_avisos %}{% endblock %}">
+      <ul class="avisos" role="status">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+    {% block contenido %}{% endblock %}
+  </main>
+  <footer><div class="contenedor">Tren de la Libertad · Ruta Ibarra–Salinas, Imbabura, Ecuador</div></footer>
+  <script src="{% static 'js/app.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

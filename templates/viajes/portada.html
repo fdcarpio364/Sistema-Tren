@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block titulo %}Boletos Ibarra–Salinas | Tren de la Libertad{% endblock %}
+{% block clase_main %}ancho{% endblock %}
+{% block clase_avisos %}contenedor main-avisos{% endblock %}
+{% block contenido %}
+<section class="portada">
+  <div class="contenedor">
+    <h1>De Ibarra a Salinas en tren</h1>
+    <p>Treinta kilómetros, siete túneles y una tarde de cultura afroecuatoriana. Elige tu salida y compra sin crear una cuenta.</p>
+    <svg class="via" viewBox="0 0 1000 130" role="img" aria-label="Recorrido de Ibarra a Salinas con siete túneles">
+      <g fill="none" stroke="#8fb0b6" stroke-width="3"><path d="M30 78H970"/><path d="M30 86H970" stroke-dasharray="3 9" stroke-width="8"/></g>
+      <g fill="#12303b"><path d="M150 90V62a22 22 0 0 1 44 0v28zM262 90V62a22 22 0 0 1 44 0v28zM352 90V62a22 22 0 0 1 44 0v28zM470 90V62a22 22 0 0 1 44 0v28zM560 90V62a22 22 0 0 1 44 0v28zM690 90V62a22 22 0 0 1 44 0v28zM800 90V62a22 22 0 0 1 44 0v28z"/></g>
+      <g fill="#f0b93a"><circle cx="30" cy="80" r="11"/><circle cx="970" cy="80" r="11"/></g>
+      <g fill="#fff" font-family="Barlow Condensed, sans-serif" font-size="26" font-weight="600"><text x="18" y="50">Ibarra</text><text x="982" y="50" text-anchor="end">Salinas</text></g>
+    </svg>
+  </div>
+</section>
+<div class="contenedor">
+  <form class="buscador" method="get">
+    <div class="campo"><label for="id_fecha">Fecha</label>{{ form.fecha }}</div>
+    <div class="campo"><label for="id_pasajeros">Pasajeros</label>{{ form.pasajeros }}</div>
+    <button class="boton">Buscar salidas</button>
+  </form>
+  <h2>{% if form.fecha.value %}Salidas del día elegido{% else %}Próximas salidas{% endif %}</h2>
+  {% if viajes %}
+  <ul class="salidas">
+    {% for v in viajes %}
+    <li class="salida">
+      <div class="dia">{{ v.salida|date:"D" }}<b>{{ v.salida|date:"j" }}</b>{{ v.salida|date:"M" }}</div>
+      <div class="hora num">{{ v.salida|date:"H:i" }}</div>
+      <div class="precio">
+        <b>{{ v.ruta }}</b>{% if v.estado == "retrasado" %} <span class="estado retrasado">Retrasado</span>{% endif %}<br>
+        {% if v.tarifas %}<span class="suave">{% if v.tarifas.nacional %}Nacional ${{ v.tarifas.nacional }}{% endif %}{% if v.tarifas.extranjero %} · Extranjero ${{ v.tarifas.extranjero }}{% endif %}</span>{% else %}<span class="suave">Tarifa por publicar</span>{% endif %}
+      </div>
+      <div class="cupos {% if v.disponibles <= 10 %}pocos{% endif %}">{% if v.disponibles > 0 %}<b class="num">{{ v.disponibles }}</b>{{ v.disponibles|pluralize:"cupo libre,cupos libres" }}{% else %}<b>Agotado</b>{% endif %}</div>
+      <div class="accion">{% if v.alcanza %}<a class="boton" href="{% url 'reservas:reservar' v.pk %}?pasajeros={{ cantidad }}" aria-label="Reservar para el {{ v.salida|date:'j \d\e F, H:i' }}">Reservar</a>{% elif v.disponibles > 0 and v.tarifas %}<span class="suave">No alcanza para {{ cantidad }}</span>{% endif %}</div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="vacio">No hay salidas para esa fecha. {% if form.fecha.value %}<a href="{% url 'viajes:portada' %}">Ver todas las próximas salidas</a>{% endif %}</p>
+  {% endif %}
+</div>
+{% endblock %}

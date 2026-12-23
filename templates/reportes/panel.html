@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titulo %}Indicadores y reportes{% endblock %}
+{% block contenido %}
+<h1>Indicadores y reportes</h1>
+<form method="get" class="buscador" style="margin-top:1rem">{% for campo in form %}{% include "_campo.html" %}{% endfor %}<button class="boton segundo">Consultar</button></form>
+{% if datos %}
+  <div class="cifras num">
+    <div><b>{{ datos.boletos }}</b>Boletos vendidos</div><div><b>${{ datos.ingresos }}</b>Ingresos por boletos</div><div><b>{{ datos.ocupacion }}%</b>Ocupación</div><div><b>{{ datos.abordajes }}</b>Abordaron</div>
+    <div><b>{{ datos.porcentaje_web }}%</b>Vendidos por la web</div><div><b>{{ datos.viajes }}</b>Viajes</div><div><b>{{ datos.viajes_cancelados }}</b>Viajes cancelados</div><div><b>{{ datos.reservas_no_concretadas }}</b>Reservas vencidas o canceladas</div>
+  </div>
+  {% if datos.boletos %}
+  <div class="rejilla">
+    {% for titulo, filas in datos.grupos %}
+    <section><h2>{{ titulo }}</h2><div class="tabla"><table><tbody>{% for nombre, n in filas %}<tr><td>{{ nombre }}<div class="barra" aria-hidden="true" style="height:.4rem;margin-top:.3rem"><span style="width:{% widthratio n datos.boletos 100 %}%"></span></div></td><td class="der num"><b>{{ n }}</b></td></tr>{% endfor %}</tbody></table></div></section>
+    {% endfor %}
+  </div>
+  {% else %}<p class="vacio">No hay boletos vendidos para este período y recorrido.</p>{% endif %}
+  <form method="post" action="{% url 'reportes:generar' %}" class="acciones" data-descarga>{% csrf_token %}{% for campo in form %}{{ campo.as_hidden }}{% endfor %}<b>Descargar reporte:</b>{% for v, t in formatos %}<button class="boton {% if not forloop.first %}segundo{% endif %}" name="formato" value="{{ v }}">{{ t }}</button>{% endfor %}</form>
+{% endif %}
+<section class="seccion"><h2>Últimos reportes generados</h2>
+<div class="tabla"><table><thead><tr><th>Generado</th><th>Período</th><th>Recorrido</th><th>Usuario</th><th></th></tr></thead><tbody>{% for r in reportes %}<tr><td class="num">{{ r.fecha_generacion|date:"d/m/Y H:i" }}</td><td class="num">{{ r.fecha_inicio|date:"d/m/Y" }} a {{ r.fecha_fin|date:"d/m/Y" }}</td><td>{{ r.ruta|default:"Todos" }}</td><td>{{ r.generado_por }}</td><td><a href="{% url 'reportes:descargar' r.pk %}">{{ r.get_formato_display }}</a></td></tr>{% empty %}<tr><td colspan="5" class="vacio">Todavía no se ha generado ninguno.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

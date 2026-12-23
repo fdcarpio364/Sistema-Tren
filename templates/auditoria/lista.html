@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load boletos_extra %}
+{% block titulo %}Auditoría{% endblock %}
+{% block contenido %}
+<h1>Auditoría</h1>
+<form method="get" class="buscador" style="margin-top:1rem">{% for campo in form %}{% include "_campo.html" %}{% endfor %}<button class="boton segundo">Filtrar</button></form>
+<div class="tabla"><table>
+  <thead><tr><th>Fecha</th><th>Usuario o servicio</th><th>Acción</th><th>Referencia</th><th>Resultado</th><th>Detalle</th><th>IP</th></tr></thead>
+  <tbody>{% for r in pagina %}<tr><td class="num">{{ r.fecha|date:"d/m/Y H:i:s" }}</td><td>{{ r.actor }}</td><td>{{ r.accion }}</td><td>{{ r.objeto }}</td><td>{% estado r.resultado r.get_resultado_display %}</td><td>{% for k, v in r.detalle.items %}{% if v != "" and v != "{}" %}<div><span class="suave">{{ k }}:</span> {{ v }}</div>{% endif %}{% endfor %}</td><td class="num">{{ r.ip|default:"–" }}</td></tr>{% empty %}<tr><td colspan="7" class="vacio">No hay registros con esos filtros.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "_paginas.html" %}
+{% endblock %}

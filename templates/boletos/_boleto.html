@@ -1,0 +1,15 @@
+{% load boletos_extra %}
+<article class="boleto {% if boleto.estado != 'emitido' %}anulado{% endif %}">
+  <div class="cuerpo">
+    <h2>{{ viaje.ruta.origen.ciudad }} – {{ viaje.ruta.destino.ciudad }}</h2>
+    {% estado boleto.estado boleto.get_estado_display %}
+    <dl>
+      <div><dt>Pasajero</dt><dd>{{ boleto.pasajero }}</dd></div>
+      <div><dt>Fecha</dt><dd class="num">{{ viaje.salida|date:"d/m/Y" }}</dd></div>
+      <div><dt>Salida</dt><dd class="num">{{ viaje.salida|date:"H:i" }}</dd></div>
+      <div><dt>Estación</dt><dd>{{ viaje.ruta.origen }}</dd></div>
+      <div><dt>Tarifa</dt><dd class="num">{{ boleto.pasajero.get_tipo_display }}, ${{ boleto.precio }}</dd></div>
+    </dl>
+  </div>
+  <div class="talon" role="img" aria-label="Código QR del boleto {{ boleto.codigo_legible }}">{% qr boleto.codigo %}<span class="codigo num">{{ boleto.codigo_legible }}</span></div>
+</article>

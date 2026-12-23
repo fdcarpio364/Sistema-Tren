@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load boletos_extra %}
+{% block titulo %}Reserva {{ reserva.codigo }}{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>{% if reserva.estado == "pagada" %}Tus boletos{% elif reserva.vigente %}Revisa y paga{% else %}Reserva {{ reserva.estado_visible.label|lower }}{% endif %}</h1><p class="suave">Código de reserva <b>{{ reserva.codigo }}</b></p></div>
+  {% estado reserva.estado_visible.value reserva.estado_visible.label %}
+</div>
+
+{% if reserva.viaje.estado == "cancelado" %}<p class="aviso error" role="alert">Este viaje fue cancelado. Los boletos ya no permiten abordar; acércate a boletería para gestionar la devolución o el cambio.</p>{% elif reserva.viaje.estado == "retrasado" %}<p class="aviso espera" role="alert">Este viaje tiene un retraso{% if retraso %} aproximado de {{ retraso }} minutos{% endif %}.</p>{% endif %}
+{% if reserva.estado == "pagada" %}
+  <div class="acciones no-imprimir" style="margin:0 0 1.5rem"><a class="boton" href="{% url 'reservas:boletos_pdf' reserva.token %}">Descargar boletos (PDF)</a><button type="button" class="boton segundo" data-imprimir>Imprimir</button></div>
+  {% for b in boletos %}{% include "boletos/_boleto.html" with boleto=b viaje=reserva.viaje %}{% endfor %}
+  <p class="suave no-imprimir">Los enviamos a {{ reserva.contacto_email }}. Si no llegan, vuelve con tu código de reserva y ese correo.</p>
+{% else %}
+<div class="dos">
+  <div>
+    {% if ultimo_pago.estado == "rechazado" and reserva.vigente %}<p class="aviso error">El último pago fue rechazado. Tus cupos siguen guardados: puedes intentarlo otra vez.</p>{% endif %}
+    {% if ultimo_pago.estado == "por_devolver" %}<p class="aviso espera">Recibimos un pago de ${{ ultimo_pago.monto }} que no se pudo aplicar: {{ ultimo_pago.motivo|lower }} Está registrado para su devolución.</p>{% endif %}
+    <div class="tabla"><table>
+      <thead><tr><th>Pasajero</th><th>Documento</th><th>Tarifa</th><th class="der">Valor</th></tr></thead>
+      <tbody>{% for p in pasajeros %}<tr><td>{{ p }}</td><td class="num">{{ p.documento_oculto }}</td><td>{{ p.get_tipo_display }}</td><td class="der num">${{ p.tarifa_aplicada }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    <dl class="rejilla">
+      <div><dt>Viaje</dt><dd>{{ reserva.viaje.ruta }}</dd></div>
+      <div><dt>Salida</dt><dd>{{ reserva.viaje.salida|date:"l j \d\e F, H:i"|capfirst }}</dd></div>
+      <div><dt>Boletos se envían a</dt><dd>{{ reserva.contacto_email }}</dd></div>
+    </dl>
+  </div>
+  <aside class="resumen">
+    <dl><dt>Total</dt><dd class="total num">${{ reserva.total }}</dd>
+    {% if reserva.vigente %}<dt>Tiempo para pagar</dt><dd class="cuenta num" data-segundos="{{ reserva.segundos_restantes }}">hasta las {{ reserva.vence_en|date:"H:i" }}</dd>{% endif %}</dl>
+    {% if reserva.vigente %}
+      {% if perms.reservas.vender_boleteria %}
+      <form method="post" action="{% url 'reservas:cobrar' reserva.token %}" data-confirmar="¿Recibiste ${{ reserva.total }} en efectivo?">{% csrf_token %}<button class="boton grande">Cobrar en efectivo</button></form>
+      <form method="post" action="{% url 'pagos:pagar' reserva.token %}" class="acciones">{% csrf_token %}<button class="boton segundo grande">Pagar con tarjeta</button></form>
+      {% else %}
+      <form method="post" action="{% url 'pagos:pagar' reserva.token %}">{% csrf_token %}<button class="boton grande">Pagar con tarjeta</button></form>
+      {% endif %}
+      <form method="post" action="{% url 'reservas:cancelar' reserva.token %}" class="acciones" data-confirmar="¿Cancelar la reserva y liberar los cupos?">{% csrf_token %}<button class="boton segundo chico">Cancelar reserva</button></form>
+    {% else %}
+      <p>Los cupos ya se liberaron.</p><a class="boton" href="{% url 'viajes:portada' %}">Buscar otra salida</a>
+    {% endif %}
+  </aside>
+</div>
+{% endif %}
+{% endblock %}

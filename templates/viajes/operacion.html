@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load boletos_extra %}
+{% block titulo %}Operación del {{ fecha|date:"d/m/Y" }}{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <h1>{{ fecha|date:"l j \d\e F"|capfirst }}</h1>
+  <nav class="acciones" style="margin:0" aria-label="Cambiar día"><a class="boton segundo chico" href="?fecha={{ anterior|date:'Y-m-d' }}">Día anterior</a><a class="boton segundo chico" href="?fecha={{ siguiente|date:'Y-m-d' }}">Día siguiente</a></nav>
+</div>
+<div class="tabla"><table>
+  <thead><tr><th>Salida</th><th>Ruta</th><th>Estado</th><th class="der">Ocupados</th><th class="der">Capacidad</th><th></th></tr></thead>
+  <tbody>{% for v in viajes %}<tr><td class="num"><b>{{ v.salida|date:"H:i" }}</b></td><td>{{ v.ruta }}</td><td>{% estado v.estado v.get_estado_display %}</td><td class="der num">{{ v.ocupados }}</td><td class="der num">{{ v.capacidad }}</td><td><a href="{% url 'viajes:detalle_operacion' v.pk %}">Ver pasajeros</a></td></tr>{% empty %}<tr><td colspan="6" class="vacio">No hay viajes programados para este día.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

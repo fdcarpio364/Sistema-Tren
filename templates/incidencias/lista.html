@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load boletos_extra %}
+{% block titulo %}Incidencias{% endblock %}
+{% block contenido %}
+<h1>Incidencias</h1>
+<form method="get" class="buscador" style="margin-top:1rem"><div class="campo"><label for="estado">Estado</label><select id="estado" name="estado"><option value="">Todas</option>{% for v, t in estados %}<option value="{{ v }}" {% if v == estado %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div><button class="boton segundo">Filtrar</button></form>
+<div class="tabla"><table>
+  <thead><tr><th>Fecha</th><th>Tipo</th><th>Viaje</th><th>Reportó</th><th>Estado</th><th></th></tr></thead>
+  <tbody>{% for i in pagina %}<tr><td class="num">{{ i.fecha_hora|date:"d/m/Y H:i" }}</td><td>{{ i.get_tipo_display }}</td><td>{{ i.viaje }}</td><td>{{ i.reportada_por }}</td><td>{% estado i.estado i.get_estado_display %}</td><td><a href="{% url 'incidencias:detalle' i.pk %}">Ver</a></td></tr>{% empty %}<tr><td colspan="6" class="vacio">No hay incidencias que mostrar.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "_paginas.html" %}
+{% if perms.incidencias.reportar_incidencia %}
+<section class="seccion"><h2>Reportar en un viaje</h2>
+<div class="tabla"><table><tbody>{% for v in viajes %}<tr><td class="num">{{ v }}</td><td>{% estado v.estado v.get_estado_display %}</td><td class="der"><a href="{% url 'incidencias:crear' v.pk %}">Reportar incidencia</a></td></tr>{% empty %}<tr><td class="vacio">No hay viajes publicados.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endif %}
+{% endblock %}

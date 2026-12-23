@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<div class="medio">
+  <h1>{{ titulo }}</h1>
+  <form method="post">
+    {% csrf_token %}
+    {% include "_campos.html" %}
+    <div class="acciones"><button class="boton">Guardar</button></div>
+  </form>
+</div>
+{% endblock %}

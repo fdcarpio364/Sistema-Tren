@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}Pasarela de pagos de prueba{% endblock %}
+{% block contenido %}
+<div class="estrecho">
+  <p class="aviso espera">Pasarela de prueba: no se cobra dinero ni se piden datos de tarjeta.</p>
+  <h1>Pagar ${{ pago.monto }}</h1>
+  <p>Reserva {{ pago.reserva.codigo }}. Elige la respuesta que dará la pasarela.</p>
+  {% if pago.estado == "iniciado" %}
+  <form method="post">{% csrf_token %}<button class="boton grande" name="accion" value="aprobar">Aprobar pago</button><div class="acciones"><button class="boton segundo grande" name="accion" value="rechazar">Rechazar pago</button></div></form>
+  {% else %}<p>Este pago ya se procesó.</p><a class="boton" href="{% url 'reservas:detalle' pago.reserva.token %}">Volver a la reserva</a>{% endif %}
+</div>
+{% endblock %}

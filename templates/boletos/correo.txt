@@ -1,0 +1,15 @@
+{% autoescape off %}Hola, {{ reserva.contacto_nombre }}:
+
+Tu compra está confirmada. Adjuntamos los boletos en PDF.
+
+Reserva: {{ reserva.codigo }}
+Viaje: {{ reserva.viaje.ruta }}
+Salida: {{ reserva.viaje.salida|date:"d/m/Y H:i" }}, {{ reserva.viaje.ruta.origen }}
+Total: ${{ reserva.total }}
+
+Cada pasajero debe presentar su código QR y su documento al abordar.
+
+Ver los boletos en línea: {{ enlace }}
+No compartas este enlace: quien lo tenga puede ver tus boletos.
+
+Tren de la Libertad{% endautoescape %}

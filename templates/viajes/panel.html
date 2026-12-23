@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load boletos_extra %}
+{% block titulo %}Viajes y tarifas{% endblock %}
+{% block contenido %}
+<div class="encabezado">
+  <div><h1>Viajes y tarifas</h1><p class="suave">Un viaje en borrador no se ofrece al público hasta que lo publicas.</p></div>
+  <a class="boton" href="{% url 'viajes:crear' 'viaje' %}">Registrar viaje</a>
+</div>
+<div class="tabla"><table>
+  <thead><tr><th>Salida</th><th>Ruta</th><th class="der">Ocupados</th><th class="der">Capacidad</th><th>Estado</th><th><span class="suave">Acciones</span></th></tr></thead>
+  <tbody>
+  {% for v in pagina %}
+    <tr><td class="num">{{ v.salida|date:"d/m/Y H:i" }}</td><td>{{ v.ruta }}</td><td class="der num">{{ v.ocupados }}</td><td class="der num">{{ v.capacidad }}</td><td>{% estado v.estado v.get_estado_display %}</td>
+    <td><div class="acciones" style="margin:0"><a href="{% url 'viajes:editar' 'viaje' v.pk %}">Editar</a>{% if v.estado == "borrador" %}<form method="post" action="{% url 'viajes:publicar' v.pk %}">{% csrf_token %}<button class="boton chico">Publicar</button></form>{% endif %}</div></td></tr>
+  {% empty %}<tr><td colspan="6" class="vacio">Todavía no hay viajes registrados.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% include "_paginas.html" %}
+
+<section class="seccion">
+  <div class="encabezado"><h2>Tarifas</h2><a class="boton segundo chico" href="{% url 'viajes:crear' 'tarifa' %}">Registrar tarifa</a></div>
+  <div class="tabla"><table>
+    <thead><tr><th>Ruta</th><th>Tipo de pasajero</th><th class="der">Valor</th><th>Vigencia</th><th></th></tr></thead>
+    <tbody>{% for t in tarifas %}<tr><td>{{ t.ruta }}</td><td>{{ t.get_tipo_pasajero_display }}</td><td class="der num">${{ t.valor }}</td><td class="num">Desde {{ t.vigente_desde|date:"d/m/Y" }}{% if t.vigente_hasta %} hasta {{ t.vigente_hasta|date:"d/m/Y" }}{% endif %}</td><td><a href="{% url 'viajes:editar' 'tarifa' t.pk %}">Editar</a></td></tr>{% empty %}<tr><td colspan="5" class="vacio">Sin tarifas no se puede publicar un viaje.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+<section class="seccion dos" style="grid-template-columns:repeat(auto-fit,minmax(min(20rem,100%),1fr))">
+  <div>
+    <div class="encabezado"><h2>Rutas</h2><a class="boton segundo chico" href="{% url 'viajes:crear' 'ruta' %}">Registrar ruta</a></div>
+    <div class="tabla"><table><tbody>{% for r in rutas %}<tr><td><b>{{ r }}</b><br><span class="suave">{{ r.origen }} a {{ r.destino }}</span></td><td>{% if not r.activa %}<span class="estado">Inactiva</span>{% endif %}</td><td><a href="{% url 'viajes:editar' 'ruta' r.pk %}">Editar</a></td></tr>{% empty %}<tr><td class="vacio">Sin rutas.</td></tr>{% endfor %}</tbody></table></div>
+  </div>
+  <div>
+    <div class="encabezado"><h2>Estaciones</h2><a class="boton segundo chico" href="{% url 'viajes:crear' 'estacion' %}">Registrar estación</a></div>
+    <div class="tabla"><table><tbody>{% for e in estaciones %}<tr><td><b>{{ e }}</b><br><span class="suave">{{ e.ciudad }}</span></td><td><a href="{% url 'viajes:editar' 'estacion' e.pk %}">Editar</a></td></tr>{% empty %}<tr><td class="vacio">Sin estaciones.</td></tr>{% endfor %}</tbody></table></div>
+  </div>
+</section>
+{% endblock %}

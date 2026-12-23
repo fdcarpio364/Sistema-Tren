@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Crear una cuenta{% endblock %}
+{% block contenido %}
+<div class="estrecho">
+  <h1>Crear una cuenta</h1>
+  <p>Te sirve para ver todas tus reservas en un solo lugar. No es obligatoria para comprar.</p>
+  <form method="post">{% csrf_token %}{% include "_campos.html" %}<button class="boton grande">Crear cuenta</button></form>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titulo %}Usuarios y roles{% endblock %}
+{% block contenido %}
+<div class="encabezado"><h1>Usuarios y roles</h1><a class="boton" href="{% url 'usuarios:crear_interno' %}">Crear cuenta del personal</a></div>
+<form method="get" class="buscador" style="margin-top:0"><div class="campo"><label for="q">Nombre o correo</label><input id="q" name="q" value="{{ q }}"></div><button class="boton segundo">Buscar</button></form>
+<div class="tabla"><table>
+  <thead><tr><th>Nombre</th><th>Correo</th><th>Roles</th><th>Acceso</th><th></th></tr></thead>
+  <tbody>{% for u in pagina %}<tr><td>{{ u }}</td><td>{{ u.email }}</td><td>{{ u.nombres_roles }}</td><td>{% if u.is_active %}<span class="estado exito">Habilitado</span>{% else %}<span class="estado">Desactivado</span>{% endif %}</td><td><a href="{% url 'usuarios:editar_acceso' u.pk %}">Editar acceso</a></td></tr>{% empty %}<tr><td colspan="5" class="vacio">Nadie coincide con la búsqueda.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "_paginas.html" %}
+<section class="seccion"><h2>Permisos por rol</h2>
+<div class="tabla"><table><tbody>{% for r in roles %}<tr><td>{{ r.name }}</td><td class="der"><a href="{% url 'usuarios:editar_rol' r.pk %}">Editar permisos</a></td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

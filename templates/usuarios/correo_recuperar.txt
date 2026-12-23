@@ -1,0 +1,9 @@
+{% autoescape off %}Hola, {{ user.nombre_completo }}:
+
+Abre este enlace para crear una contraseña nueva. Vence en 30 minutos y sirve una sola vez.
+
+{{ protocol }}://{{ domain }}{% url 'usuarios:recuperar_confirmar' uidb64=uid token=token %}
+
+Si no lo pediste, ignora este mensaje: tu contraseña no cambiará.
+
+Tren de la Libertad{% endautoescape %}

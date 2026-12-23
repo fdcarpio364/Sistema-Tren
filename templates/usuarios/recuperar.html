@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block titulo %}Recuperar contraseña{% endblock %}
+{% block contenido %}
+<div class="estrecho"><h1>Recuperar contraseña</h1><p>Escribe tu correo y te enviaremos un enlace para crear una contraseña nueva.</p>
+<form method="post">{% csrf_token %}{% include "_campos.html" %}<button class="boton grande">Enviar enlace</button></form></div>
+{% endblock %}

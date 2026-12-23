@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block titulo %}Boleto {{ boleto.codigo_legible }}{% endblock %}
+{% block contenido %}
+<h1>Boleto {{ boleto.codigo_legible }}</h1>
+{% include "boletos/_boleto.html" with viaje=boleto.viaje %}
+<dl class="rejilla"><div><dt>Reserva</dt><dd>{{ boleto.pasajero.reserva.codigo }}</dd></div><div><dt>Emitido</dt><dd class="num">{{ boleto.emitido_en|date:"d/m/Y H:i" }}</dd></div><div><dt>Procedencia</dt><dd>{{ boleto.pasajero.procedencia }}</dd></div>{% if boleto.abordaje %}<div><dt>Abordó</dt><dd class="num">{{ boleto.abordaje.fecha_hora|date:"d/m/Y H:i" }}</dd></div>{% endif %}</dl>
+<div class="acciones no-imprimir"><button type="button" class="boton" data-imprimir>Imprimir</button><a href="{% url 'boletos:lista' %}">Volver a boletos</a></div>
+{% endblock %}

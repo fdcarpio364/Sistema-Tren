@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load boletos_extra %}
+{% block titulo %}{{ incidencia }}{% endblock %}
+{% block contenido %}
+<div class="medio">
+  <div class="encabezado"><div><h1>{{ incidencia.get_tipo_display }}</h1><p class="suave">{{ incidencia.viaje }}</p></div>{% estado incidencia.estado incidencia.get_estado_display %}</div>
+  <p style="white-space:pre-line">{{ incidencia.descripcion }}</p>
+  <dl class="rejilla">
+    <div><dt>Reportó</dt><dd>{{ incidencia.reportada_por }}, {{ incidencia.fecha_hora|date:"d/m/Y H:i" }}</dd></div>
+    {% if incidencia.minutos_retraso %}<div><dt>Retraso</dt><dd>{{ incidencia.minutos_retraso }} minutos</dd></div>{% endif %}
+    {% if incidencia.boleto %}<div><dt>Boleto</dt><dd class="num">{{ incidencia.boleto.codigo_legible }}</dd></div>{% endif %}
+    {% if incidencia.atendida_por %}<div><dt>Atiende</dt><dd>{{ incidencia.atendida_por }}</dd></div>{% endif %}
+  </dl>
+  {% if incidencia.resultado %}<h2>Resultado</h2><p style="white-space:pre-line">{{ incidencia.resultado }}</p><p class="suave">Resuelta el {{ incidencia.resuelta_en|date:"d/m/Y H:i" }}</p>{% endif %}
+  {% if perms.incidencias.atender_incidencia and incidencia.estado != "resuelta" %}
+    {% if incidencia.estado == "abierta" %}<form method="post" action="{% url 'incidencias:atender' incidencia.pk %}" class="acciones" style="margin-bottom:1.5rem">{% csrf_token %}<button class="boton segundo" name="accion" value="tomar">Tomar en atención</button></form>{% endif %}
+    <form method="post" action="{% url 'incidencias:atender' incidencia.pk %}">{% csrf_token %}{% include "_campos.html" %}<button class="boton" name="accion" value="resolver">Marcar como resuelta</button></form>
+  {% endif %}
+  <p class="acciones"><a href="{% url 'incidencias:lista' %}">Volver a incidencias</a></p>
+</div>
+{% endblock %}

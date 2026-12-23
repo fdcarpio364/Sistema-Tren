@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load boletos_extra %}
+{% block titulo %}Boletos{% endblock %}
+{% block contenido %}
+<div class="encabezado"><div><h1>Boletos</h1><p class="suave">Boletos emitidos después de un pago aprobado.</p></div>{% if perms.reservas.vender_boleteria %}<a class="boton" href="{% url 'reservas:boleteria' %}">Nueva venta</a>{% endif %}</div>
+<form method="get" class="buscador" style="margin-top:0">
+  <div class="campo"><label for="q">Pasajero, boleto o reserva</label><input id="q" name="q" value="{{ q }}"></div>
+  <div class="campo"><label for="estado">Estado</label><select id="estado" name="estado"><option value="">Todos</option>{% for v, t in estados %}<option value="{{ v }}" {% if v == estado %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+  <button class="boton segundo">Buscar</button>
+</form>
+<div class="tabla"><table>
+  <thead><tr><th>Código</th><th>Pasajero</th><th>Ruta</th><th>Viaje</th><th class="der">Precio</th><th>Estado</th><th></th></tr></thead>
+  <tbody>{% for b in pagina %}<tr><td class="num"><b>{{ b.codigo_legible }}</b></td><td>{{ b.pasajero }}</td><td>{{ b.viaje.ruta }}</td><td class="num">{{ b.viaje.salida|date:"d/m/Y H:i" }}</td><td class="der num">${{ b.precio }}</td><td>{% estado b.estado b.get_estado_display %}</td><td><a href="{% url 'boletos:detalle' b.codigo %}">Ver</a></td></tr>{% empty %}<tr><td colspan="7" class="vacio">No hay boletos que coincidan.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "_paginas.html" %}
+{% endblock %}

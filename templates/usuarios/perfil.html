@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Mi cuenta{% endblock %}
+{% block contenido %}
+<div class="medio">
+  <h1>Mi cuenta</h1>
+  <p class="suave">{{ user.email }} · {{ user.nombres_roles }}</p>
+  <form method="post">{% csrf_token %}{% include "_campos.html" %}<button class="boton">Guardar</button></form>
+  <div class="acciones seccion"><a class="boton segundo" href="{% url 'usuarios:cambiar_clave' %}">Cambiar contraseña</a><a href="{% url 'usuarios:desactivar' %}">Desactivar mi cuenta</a></div>
+</div>
+{% endblock %}

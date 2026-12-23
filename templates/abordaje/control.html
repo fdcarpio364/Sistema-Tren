@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Abordaje {{ viaje }}{% endblock %}
+{% block contenido %}
+<div class="estrecho">
+  <h1>Salida de las {{ viaje.salida|date:"H:i" }}</h1>
+  <p class="suave">{{ viaje.ruta }} · <b class="num">{{ abordados }} de {{ total }}</b> pasajeros a bordo</p>
+  <div class="barra" aria-hidden="true" style="margin-bottom:1.25rem"><span style="width:{% if total %}{% widthratio abordados total 100 %}{% else %}0{% endif %}%"></span></div>
+
+  {% if resultado %}
+  <section class="veredicto {% if resultado.valido %}valido{% endif %}" role="alert">
+    <h2>{{ resultado.mensaje }}</h2>
+    {% if resultado.boleto %}<dl><dt>Pasajero</dt><dd>{{ resultado.boleto.pasajero }}</dd><dt>Documento</dt><dd class="num">{{ resultado.boleto.pasajero.get_tipo_documento_display }} {{ resultado.boleto.pasajero.documento_oculto }}</dd><dt>Tarifa</dt><dd style="margin:0">{{ resultado.boleto.pasajero.get_tipo_display }}</dd></dl>{% endif %}
+  </section>
+  {% if resultado.valido %}
+  <form method="post">{% csrf_token %}<input type="hidden" name="codigo" value="{{ resultado.boleto.codigo }}"><button class="boton grande" name="accion" value="confirmar">Confirmar abordaje</button></form>
+  {% endif %}
+  <p class="acciones"><a class="boton segundo grande" href="{% url 'abordaje:control' viaje.pk %}">Escanear otro boleto</a></p>
+  {% else %}
+  <div class="camara"><video playsinline muted aria-label="Vista de la cámara"></video><button type="button" class="boton">Abrir cámara</button></div>
+  <p class="aviso error" id="aviso-camara" role="alert" hidden></p>
+  <form method="post" id="form-codigo">{% csrf_token %}
+    <div class="campo"><label for="codigo">Código manual</label><input id="codigo" name="codigo" required autocomplete="off" autocapitalize="characters" placeholder="ABCD-2345"></div>
+    <button class="boton grande">Validar</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/vendor/jsQR.js' %}" defer></script><script src="{% static 'js/escaner.js' %}" defer></script>{% endblock %}

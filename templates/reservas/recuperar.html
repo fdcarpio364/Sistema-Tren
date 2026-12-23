@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block titulo %}Buscar mi reserva{% endblock %}
+{% block contenido %}
+<div class="estrecho"><h1>Buscar mi reserva</h1><p>Usa el código de 8 caracteres y el correo que diste al comprar.</p>
+<form method="post">{% csrf_token %}{% include "_campos.html" %}<button class="boton grande">Ver mi reserva</button></form></div>
+{% endblock %}

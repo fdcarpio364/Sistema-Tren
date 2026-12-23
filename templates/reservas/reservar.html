@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block titulo %}Reservar: {{ viaje }}{% endblock %}
+{% block contenido %}
+<h1>Datos de la reserva</h1>
+<div class="dos">
+  <div>
+    <form method="get" class="acciones" style="margin:0 0 1.5rem">
+      <label for="cantidad"><b>Pasajeros</b></label>
+      <div class="campo" style="margin:0"><select id="cantidad" name="pasajeros">{% for n in opciones %}<option {% if n == cantidad %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
+      <button class="boton segundo chico">Cambiar cantidad</button>
+    </form>
+    <form method="post">
+      {% csrf_token %}
+      {{ pasajeros.management_form }}
+      {% for error in pasajeros.non_form_errors %}<p class="aviso error" role="alert">{{ error }}</p>{% endfor %}
+      {% for form in pasajeros %}
+      <fieldset data-pasajero>
+        <legend>Pasajero {{ forloop.counter }}</legend>
+        <div class="rejilla">{% include "_campos.html" %}</div>
+      </fieldset>
+      {% endfor %}
+      <fieldset>
+        <legend>Contacto</legend>
+        <div class="rejilla">{% include "_campos.html" with form=contacto %}</div>
+      </fieldset>
+      <button class="boton grande">Reservar cupos</button>
+      <p class="suave acciones">Usaremos estos datos solo para emitir los boletos y avisarte de cambios en tu viaje.</p>
+    </form>
+  </div>
+  <aside class="resumen">
+    <h2>{{ viaje.ruta }}</h2>
+    <dl>
+      <dt>Salida</dt><dd>{{ viaje.salida|date:"l j \d\e F, H:i"|capfirst }}</dd>
+      <dt>Desde</dt><dd>{{ viaje.ruta.origen }}</dd>
+      <dt>Cupos libres</dt><dd class="num">{{ disponibles }}</dd>
+    </dl>
+    <p style="margin:0">Al reservar guardamos tus cupos durante {{ minutos }} minutos para que completes el pago.</p>
+  </aside>
+</div>
+{% endblock %}

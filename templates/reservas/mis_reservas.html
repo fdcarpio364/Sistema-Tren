@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load boletos_extra %}
+{% block titulo %}Mis reservas{% endblock %}
+{% block contenido %}
+<h1>Mis reservas</h1>
+<div class="tabla"><table>
+  <thead><tr><th>Código</th><th>Viaje</th><th>Salida</th><th class="der">Total</th><th>Estado</th><th></th></tr></thead>
+  <tbody>{% for r in pagina %}<tr><td><b>{{ r.codigo }}</b></td><td>{{ r.viaje.ruta }}</td><td class="num">{{ r.viaje.salida|date:"d/m/Y H:i" }}</td><td class="der num">${{ r.total }}</td><td>{% estado r.estado_visible.value r.estado_visible.label %}</td><td><a href="{% url 'reservas:detalle' r.token %}">{% if r.vigente %}Pagar{% elif r.estado == "pagada" %}Ver boletos{% else %}Ver{% endif %}</a></td></tr>
+  {% empty %}<tr><td colspan="6" class="vacio">Aún no tienes reservas. <a href="{% url 'viajes:portada' %}">Buscar una salida</a></td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "_paginas.html" %}
+{% endblock %}

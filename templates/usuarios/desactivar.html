@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Desactivar mi cuenta{% endblock %}
+{% block contenido %}
+<div class="estrecho">
+  <h1>Desactivar mi cuenta</h1>
+  <p>Ya no podrás ingresar. Conservaremos tus reservas y boletos por las obligaciones de registro del servicio.</p>
+  <form method="post">{% csrf_token %}{% include "_campos.html" %}<div class="acciones"><button class="boton">Desactivar cuenta</button><a href="{% url 'usuarios:perfil' %}">Conservar mi cuenta</a></div></form>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titulo %}Ingresar{% endblock %}
+{% block contenido %}
+<div class="estrecho">
+  <h1>Ingresar</h1>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% include "_campos.html" %}
+    <button class="boton grande">Ingresar</button>
+  </form>
+  <p class="acciones"><a href="{% url 'usuarios:recuperar' %}">Olvidé mi contraseña</a><a href="{% url 'usuarios:registro' %}">Crear una cuenta</a></p>
+</div>
+{% endblock %}

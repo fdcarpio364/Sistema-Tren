@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block titulo %}Nueva contraseña{% endblock %}
+{% block contenido %}
+<div class="estrecho">{% if validlink %}<h1>Nueva contraseña</h1><form method="post">{% csrf_token %}{% include "_campos.html" %}<button class="boton grande">Guardar contraseña</button></form>
+{% else %}<h1>El enlace ya no sirve</h1><p>Venció o ya se usó.</p><a class="boton" href="{% url 'usuarios:recuperar' %}">Pedir otro enlace</a>{% endif %}</div>
+{% endblock %}
