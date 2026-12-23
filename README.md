@@ -46,14 +46,14 @@ La base de datos se conserva. La segunda orden crea los dos roles nuevos y muest
 
 | Correo | Rol | Pantalla inicial |
 |---|---|---|
-| admin@tren.test | Administrador del sistema | Viajes y tarifas |
-| boleteria@tren.test | Operador de boletería | Boletería |
-| control@tren.test | Personal de control | Abordaje |
-| operador@tren.test | Operador ferroviario | Operación |
-| seguridad@tren.test | Administrador de seguridad | Auditoría |
-| soporte@tren.test | Soporte técnico | Incidencias |
-| gestor@tren.test | Gestor institucional | Indicadores |
-| turista@tren.test | Turista | Mis reservas |
+|  | Administrador del sistema | Viajes y tarifas |
+|  | Operador de boletería | Boletería |
+|  | Personal de control | Abordaje |
+|  | Operador ferroviario | Operación |
+|  | Administrador de seguridad | Auditoría |
+|  | Soporte técnico | Incidencias |
+|  | Gestor institucional | Indicadores |
+|  | Turista | Mis reservas |
 
 ## Recorrido para la demostración
 
